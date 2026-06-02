@@ -1,0 +1,315 @@
+import matplotlib.pyplot as plt
+def OUTPUT(head, size, arr, total, algorithm):
+    plt.figure(algorithm)
+    x = [0] + list(range(1, len(arr) + 1))
+    y = [head] + arr
+
+    plt.plot(x, y, marker='o')
+
+    plt.gcf().canvas.manager.set_window_title(algorithm)
+
+    plt.xticks(range(-1, len(arr) + 2))
+    plt.yticks(range(0, size, 10))
+
+    plt.xlim(-1, len(arr) + 1)
+    plt.ylim(0, size - 1)
+
+    plt.xlabel("Step")
+    plt.ylabel("Disk Position")
+    
+
+    plt.text(
+        0.5, 1.05,
+        f"Total Head Movement = {total}",
+        transform=plt.gca().transAxes,
+        ha='center'
+    )
+
+    plt.grid(True)
+    
+
+    
+def FCFS(head, direction, size, queue):
+    total = 0
+    first = head
+    for i in range(len(queue)):
+        total += abs(head - queue[i])
+        print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+        head = queue[i]
+    print(f"Total head movement: {total}")
+    if (first==queue[0]):
+        order = queue
+    else:
+        order = [first]+queue
+    OUTPUT(order[0], size, order[1:], total, "FCFS")
+    return order
+    
+#print(FCFS(30, "up", 100, [30,65, 30, 18, 78]))
+
+def SSTF(head, direction, size, queue):
+    total = 0
+    if head ==queue[0]:
+        order =[]
+    else:
+        order = [head]
+
+    while queue:
+        distances = [abs(head - track) for track in queue]
+        min_distance = min(distances)
+        index = distances.index(min_distance)
+        print(f"Move from {head} to {queue[index]} with distance {min_distance}")
+        total += min_distance
+        head = queue[index]
+        order.append(queue[index])
+        queue.pop(index)
+    print(f"Total head movement: {total}")
+    OUTPUT(order[0], size, order[1:], total, "SSTF")
+    return order
+
+#print(SSTF(30, "up", 100, [30,65, 40, 18, 78]))
+
+def SCAN(head, direction, size, queue):
+    total = 0
+    if head in queue:
+        order =[]
+    else:
+        order = [head]
+    if direction == "up":
+        queue.append(size - 1)
+        queue.sort()
+
+        new =[]
+        for i in range(len(queue)):
+            if queue[i] < head:
+                new.append(queue[i])
+            else:
+                total += abs(head - queue[i])
+                print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+                head = queue[i]
+                order+=[head]
+
+        new.reverse()
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+    else:
+        
+        queue.append(0)
+        queue.sort()
+
+        new =[]
+        right = []
+        for i in range(len(queue)):
+            if queue[i] <= head:
+                new.append(queue[i])
+            else:
+                right.append(queue[i])
+            
+
+        new.reverse()
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+
+        for i in range(len(right)):
+            total += abs(head - right[i])
+            print(f"Move from {head} to {right[i]} with distance {abs(head - right[i])}")
+            head = right[i]
+            order+=[head]
+        
+
+    print("Total head movement: " , total)
+    OUTPUT(order[0], size, order[1:], total, "SCAN")
+    return order
+#print(SCAN(30, "down", 100, [ 65, 40, 18,30, 78]))
+
+def LOOK(head, direction, size, queue):
+    total = 0
+    if head in queue:
+        order =[]
+    else:
+        order = [head]
+    if direction == "up":
+        
+        queue.sort()
+
+        new =[]
+        for i in range(len(queue)):
+            if queue[i] < head:
+                new.append(queue[i])
+            else:
+                total += abs(head - queue[i])
+                print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+                head = queue[i]
+                order+=[head]
+
+        new.reverse()
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+    else:
+        
+        
+        queue.sort()
+
+        new =[]
+        right = []
+        for i in range(len(queue)):
+            if queue[i] <= head:
+                new.append(queue[i])
+            else:
+                right.append(queue[i])
+            
+
+        new.reverse()
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+
+        for i in range(len(right)):
+            total += abs(head - right[i])
+            print(f"Move from {head} to {right[i]} with distance {abs(head - right[i])}")
+            head = right[i]
+            order+=[head]
+        
+
+    print("Total head movement: " , total)
+    OUTPUT(order[0], size, order[1:], total, "LOOK")
+    return order
+#print(LOOK(30, "down", 100, [ 65, 40, 18,30, 78]))
+
+
+def CSCAN(head, direction, size, queue):
+    total = 0
+    if head in queue:
+        order =[]
+    else:
+        order = [head]
+    if direction == "up":
+        queue.append(size - 1)
+        queue.append(0)
+        queue.sort()
+
+        new =[]
+        for i in range(len(queue)):
+            if queue[i] < head:
+                new.append(queue[i])
+            else:
+                total += abs(head - queue[i])
+                print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+                head = queue[i]
+                order+=[head]
+
+        
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+    else:
+        
+        queue.append(0)
+        queue.append(size -1)
+        queue.sort()
+
+        new =[]
+        right = []
+        for i in range(len(queue)):
+            if queue[i] <= head:
+                new.append(queue[i])
+            else:
+                right.append(queue[i])
+        new.reverse()
+        
+
+        
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+        right.reverse()
+        for i in range(len(right)):
+            total += abs(head - right[i])
+            print(f"Move from {head} to {right[i]} with distance {abs(head - right[i])}")
+            head = right[i]
+            order+=[head]
+        
+
+    print("Total head movement: " , total)
+    OUTPUT(order[0], size, order[1:], total, "CSCAN")
+    return order
+
+print(CSCAN(30, "up", 200, [ 65, 40, 18, 78]))
+    
+    
+def CSCANLOOK(head, direction, size, queue):
+    total = 0
+    if head in queue:
+        order =[]
+    else:
+        order = [head]
+    if direction == "up":
+
+        queue.sort()
+
+        new =[]
+        for i in range(len(queue)):
+            if queue[i] < head:
+                new.append(queue[i])
+            else:
+                total += abs(head - queue[i])
+                print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+                head = queue[i]
+                order+=[head]
+
+        
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+    else:
+        
+
+        queue.sort()
+
+        new =[]
+        right = []
+        for i in range(len(queue)):
+            if queue[i] <= head:
+                new.append(queue[i])
+            else:
+                right.append(queue[i])
+        new.reverse()
+        
+
+        
+        for i in range(len(new)):
+            total += abs(head - new[i])
+            print(f"Move from {head} to {new[i]} with distance {abs(head - new[i])}")
+            head = new[i]
+            order+=[head]
+        right.reverse()
+        for i in range(len(right)):
+            total += abs(head - right[i])
+            print(f"Move from {head} to {right[i]} with distance {abs(head - right[i])}")
+            head = right[i]
+            order+=[head]
+        
+
+    print("Total head movement: " , total)
+    OUTPUT(order[0], size, order[1:], total, "CSCAN With LOOK")
+    return order
+
+print(CSCANLOOK(30, "up", 100, [ 65, 40, 18, 78]))
+
+plt.show()
