@@ -27,9 +27,14 @@ def OUTPUT(head, size, arr, total, algorithm):
 
     plt.grid(True)
     
-
+results = {}
     
 def FCFS(head, direction, size, queue):
+    queue = queue.copy()
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "FCFS")
+        return [head], 0
     total = 0
     first = head
     for i in range(len(queue)):
@@ -42,11 +47,16 @@ def FCFS(head, direction, size, queue):
     else:
         order = [first]+queue
     OUTPUT(order[0], size, order[1:], total, "FCFS")
-    return order
+    results["FCFS"] = total
+    return order, total
     
-#print(FCFS(30, "up", 100, [30,65, 30, 18, 78]))
 
 def SSTF(head, direction, size, queue):
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "SSTF")
+        return [head], 0
+    queue = queue.copy()
     total = 0
     if head ==queue[0]:
         order =[]
@@ -64,11 +74,16 @@ def SSTF(head, direction, size, queue):
         queue.pop(index)
     print(f"Total head movement: {total}")
     OUTPUT(order[0], size, order[1:], total, "SSTF")
-    return order
+    results["SSTF"] = total
+    return order,total
 
-#print(SSTF(30, "up", 100, [30,65, 40, 18, 78]))
 
 def SCAN(head, direction, size, queue):
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "SCAN")
+        return [head], 0
+    queue = queue.copy()
     total = 0
     if head in queue:
         order =[]
@@ -124,10 +139,16 @@ def SCAN(head, direction, size, queue):
 
     print("Total head movement: " , total)
     OUTPUT(order[0], size, order[1:], total, "SCAN")
-    return order
-#print(SCAN(30, "down", 100, [ 65, 40, 18,30, 78]))
+    results["SCAN"] = total
+    return order,total
+
 
 def LOOK(head, direction, size, queue):
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "LOOK")
+        return [head], 0
+    queue = queue.copy()
     total = 0
     if head in queue:
         order =[]
@@ -183,11 +204,16 @@ def LOOK(head, direction, size, queue):
 
     print("Total head movement: " , total)
     OUTPUT(order[0], size, order[1:], total, "LOOK")
-    return order
-#print(LOOK(30, "down", 100, [ 65, 40, 18,30, 78]))
+    results["LOOK"] = total
+    return order,total
 
 
 def CSCAN(head, direction, size, queue):
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "CSCAN")
+        return [head], 0
+    queue = queue.copy()
     total = 0
     if head in queue:
         order =[]
@@ -246,12 +272,16 @@ def CSCAN(head, direction, size, queue):
 
     print("Total head movement: " , total)
     OUTPUT(order[0], size, order[1:], total, "CSCAN")
-    return order
+    results["C-SCAN"] = total
+    return order,total
 
-print(CSCAN(30, "up", 200, [ 65, 40, 18, 78]))
-    
-    
+
 def CSCANLOOK(head, direction, size, queue):
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "CSCAN With LOOK")
+        return [head], 0
+    queue = queue.copy()
     total = 0
     if head in queue:
         order =[]
@@ -308,8 +338,61 @@ def CSCANLOOK(head, direction, size, queue):
 
     print("Total head movement: " , total)
     OUTPUT(order[0], size, order[1:], total, "CSCAN With LOOK")
-    return order
+    results["C-LOOK"] = total
+    return order,total
 
-print(CSCANLOOK(30, "up", 100, [ 65, 40, 18, 78]))
+def LIFO(head, direction, size, queue):
+    queue = queue.copy()
+    queue.reverse()
+    if len(queue) == 0:
+        print("Empty request queue")
+        OUTPUT(head, size, [], 0, "LIFO")
+        return [head], 0
+    total = 0
+    first = head
+    for i in range(len(queue)):
+        total += abs(head - queue[i])
+        print(f"Move from {head} to {queue[i]} with distance {abs(head - queue[i])}")
+        head = queue[i]
+    print(f"Total head movement: {total}")
+    if (first==queue[0]):
+        order = queue
+    else:
+        order = [first]+queue
+    OUTPUT(order[0], size, order[1:], total, "LIFO")
+    results["LIFO"] = total
+    return order, total
+    
 
+
+Head = 30
+Direction = "up"
+Size = 100
+Queue = [30,65, 40, 18, 78]
+
+FCFS(Head, Direction, Size, Queue)
+SSTF(Head, Direction, Size, Queue)
+SCAN(Head, Direction, Size, Queue)
+LOOK(Head, Direction, Size, Queue)
+CSCAN(Head, Direction, Size, Queue)
+CSCANLOOK(Head, Direction, Size, Queue)
+LIFO(Head, Direction, Size, Queue)
+
+
+plt.figure("Comparison")
+bars = plt.bar(results.keys(), results.values())
+plt.xlabel("Algorithm")
+plt.ylabel("Total Head Movement")
+plt.title("Total Seek Distance Comparison")
+plt.grid(True, axis='y')
+for bar in bars:
+    height = bar.get_height()
+    plt.text(
+        bar.get_x() + bar.get_width() / 2,
+        height + 2,
+        str(height),
+        ha='center',
+        va='bottom'
+    )
+    
 plt.show()
